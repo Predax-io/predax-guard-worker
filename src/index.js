@@ -11,6 +11,7 @@ import { beaconScript, mergeRobots, trapLink } from "./beacon.js";
 import { readConfig } from "./config.js";
 import { confirmProbeBlock, getProbeList, matchProbe, probeRefusal, reportProbe } from "./probes.js";
 import { GuardWindow } from "./window.js";
+import { forgetSite, resolveSiteId, sayHello } from "./setup.js";
 const NO_STORE = "private, no-store";
 const MAX_RENDERED_BODY = 512;
 const NONCE_SHAPE = /^[0-9a-f]{1,16}[.][0-9a-f]{32}$/;
@@ -32,9 +33,19 @@ async function handle(request, env, ctx) {
   if (url.hostname.endsWith(".workers.dev")) {
     return new Response("Predax Guard is installed. Add a route for your own domain to use it.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": NO_STORE } });
   }
+  const host = url.hostname.toLowerCase();
+  cfg.host = host;
+  cfg.ctx = ctx;
   if (!cfg.ready) {
-    console.log("px: PREDAX_SITE_ID or PREDAX_API_KEY missing; passing through");
+    console.log("px: PREDAX_API_KEY missing; passing through");
+    sayHello(cfg, host, "no_key", ctx);
     return fetch(request);
+  }
+  if (!cfg.siteId) {
+    const siteId = await resolveSiteId(cfg, host, ctx);
+    if (!siteId) return fetch(request);
+    cfg.siteId = siteId;
+    cfg.siteResolved = true;
   }
   if (url.pathname === cfg.prefix || url.pathname.startsWith(cfg.prefix + "/")) {
     return handleInternal(request, url, cfg);
@@ -127,9 +138,14 @@ async function getVerdict(request, cfg, ip, ctx) {
   }
   let data = null;
   try {
-    const res = await fetch(`${cfg.base}/api/v1/guard/verdict`, { method: "POST", headers: { "content-type": "application/json", "x-api-key": cfg.apiKey, "x-px-worker": PX_WORKER_VERSION }, body: JSON.stringify(body), signal: AbortSignal.timeout(cfg.timeoutMs) });
+    const res = await fetch(`${cfg.base}/api/v1/guard/verdict`, { method: "POST", headers: { "content-type": "application/json", "x-api-key": cfg.apiKey, "x-px-worker": PX_WORKER_VERSION, "x-px-host": cfg.host || "" }, body: JSON.stringify(body), signal: AbortSignal.timeout(cfg.timeoutMs) });
     if (!res.ok) {
       console.log(`px: verdict status=${res.status}; serving`);
+      if (res.status === 401 || res.status === 403) sayHello(cfg, cfg.host, "key_rejected", cfg.ctx);
+      if (res.status === 404) {
+        if (cfg.siteResolved) forgetSite(cfg.host);
+        sayHello(cfg, cfg.host, "site_unknown", cfg.ctx);
+      }
       if (res.status === 429) putNavCount(cache, navKey, pending + 1, ctx);
       return null;
     }

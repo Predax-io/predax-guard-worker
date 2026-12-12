@@ -4,7 +4,7 @@ Predax Guard stops scraping on any website that runs behind Cloudflare. You don'
 
 This Worker sits in front of your site. On every page view it asks predax.io what to do, then does it. **It makes no decisions itself.** All the rules, data and thresholds stay on predax.io, so this code is short and you can read all of it.
 
-You need a Predax account and a site added under **Dashboard → Guard**. That page shows your **site ID** and your **site key**.
+You need a Predax account and a site added under **Dashboard → Guard**. That page shows your **site key**. The key alone tells Predax which site the Worker protects.
 
 ---
 
@@ -14,18 +14,16 @@ You need a Predax account and a site added under **Dashboard → Guard**. That p
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Predax-io/predax-guard-worker)
 
-1. Click the button and sign in to Cloudflare. Connect GitHub or GitLab when asked: Cloudflare copies this repository into your account.
-2. Fill in **PREDAX_SITE_ID** and **PREDAX_API_KEY** from your Predax dashboard.
-3. Click **Deploy**.
-4. Add your route. In Cloudflare open **Workers & Pages → predax-guard → Settings → Domains & Routes → Add → Route**, and enter `yourdomain.com/*`.
-5. Visit your site once. Your Predax dashboard shows **Connected ✓**.
+1. Click the button and sign in to Cloudflare. Connect GitHub or GitLab when asked: Cloudflare copies this repository into your account. Then click **Deploy**.
+2. Add your key. Cloudflare does not ask for it, and until it is in, the Worker lets every visitor through unchecked. Open **Workers & Pages → predax-guard-worker → Settings → Variables and Secrets → Add** (this section, not the one under **Build**), choose type **Secret**, name `PREDAX_API_KEY`, and paste your site key. Then click **Deploy**.
+3. Add your route. In the same Worker open **Settings → Domains & Routes → Add → Route** and enter `yourdomain.com/*`. If your site also answers on www, add `www.yourdomain.com/*` as well. A `*.yourdomain.com/*` route does **not** cover `yourdomain.com` itself.
+4. Visit your site once. Your Predax dashboard shows **Connected ✓**, or says what is wrong (no key, a key it does not accept, or a route that misses your main address).
 
 ### Command line
 
 ```
 npm install
 npx wrangler login
-npx wrangler secret put PREDAX_SITE_ID
 npx wrangler secret put PREDAX_API_KEY
 npx wrangler deploy
 ```
@@ -64,8 +62,8 @@ Set these in the Cloudflare dashboard (**Settings → Variables and Secrets**). 
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PREDAX_SITE_ID` | (secret) | Your site ID. Missing means the Worker passes everything through. |
 | `PREDAX_API_KEY` | (secret) | Your site key. Missing means the Worker passes everything through. |
+| `PREDAX_SITE_ID` | (optional secret) | Not needed: the key identifies the site. Installs from before version 2.1.0 have it; it still works. |
 | `DRY_RUN` | `1` | `1` reports only. `0` refuses when predax.io says so. |
 | `PX_UNGATED_PREFIXES` | empty | Paths that scripts call (API, webhooks) and that are never judged as visitors, e.g. `/api/,/webhooks/`. |
 | `BEACON_ENABLED` | `1` | The render script. |

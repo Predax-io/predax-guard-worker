@@ -1,6 +1,6 @@
 {
   "name": "predax-guard-worker",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Predax Guard: a Cloudflare Worker that asks predax.io what to do with each visitor.",
@@ -13,9 +13,6 @@
   },
   "cloudflare": {
     "bindings": {
-      "PREDAX_SITE_ID": {
-        "description": "Your site ID from **predax.io → Dashboard → Guard**."
-      },
       "PREDAX_API_KEY": {
         "description": "The site key shown once when you added the site on predax.io. Lost it? Make a new key on the same page."
       }

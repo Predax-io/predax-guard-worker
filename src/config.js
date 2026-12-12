@@ -7,7 +7,7 @@ function readConfig(env) {
   let prefix = str(env.PX_PREFIX) || "/__px";
   if (!prefix.startsWith("/")) prefix = "/" + prefix;
   prefix = prefix.replace(/\/+$/, "");
-  return { siteId, apiKey, base: (str(env.PREDAX_BASE) || "https://predax.io").replace(/\/+$/, ""), prefix, dryRun: bool(env.DRY_RUN, true, true, "DRY_RUN"), beacon: bool(env.BEACON_ENABLED, true, true, "BEACON_ENABLED"), trap: bool(env.TRAP_ENABLED, false, false, "TRAP_ENABLED"), report: bool(env.REPORT_ENABLED, true, true, "REPORT_ENABLED"), verdictTtl: int(env.VERDICT_TTL, 60, 0, 600), navReportEvery: int(env.PX_NAV_REPORT_EVERY, 20, 2, 200), timeoutMs: int(env.VERDICT_TIMEOUT_MS, 900, 100, 5e3), ungatedPrefixes: prefixes(env.PX_UNGATED_PREFIXES), probes: bool(env.PROBES_ENABLED, true, false, "PROBES_ENABLED"), ready: !!(siteId && apiKey) };
+  return { siteId, apiKey, base: (str(env.PREDAX_BASE) || "https://predax.io").replace(/\/+$/, ""), prefix, dryRun: bool(env.DRY_RUN, true, true, "DRY_RUN"), beacon: bool(env.BEACON_ENABLED, true, true, "BEACON_ENABLED"), trap: bool(env.TRAP_ENABLED, false, false, "TRAP_ENABLED"), report: bool(env.REPORT_ENABLED, true, true, "REPORT_ENABLED"), verdictTtl: int(env.VERDICT_TTL, 60, 0, 600), navReportEvery: int(env.PX_NAV_REPORT_EVERY, 20, 2, 200), timeoutMs: int(env.VERDICT_TIMEOUT_MS, 900, 100, 5e3), ungatedPrefixes: prefixes(env.PX_UNGATED_PREFIXES), probes: bool(env.PROBES_ENABLED, true, false, "PROBES_ENABLED"), ready: !!apiKey };
 }
 function str(v) {
   return typeof v === "string" ? v.trim() : "";

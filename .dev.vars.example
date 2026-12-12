@@ -1,3 +1,2 @@
-# Both are on predax.io -> Dashboard -> Guard. Kept as secrets so a redeploy never resets them.
-PREDAX_SITE_ID=
+# Your site key, from predax.io -> Dashboard -> Guard. A secret, so a redeploy never resets it.
 PREDAX_API_KEY=
