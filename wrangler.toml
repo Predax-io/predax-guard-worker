@@ -1,0 +1,33 @@
+# Predax Guard - https://predax.io
+name = "predax-guard"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# No *.workers.dev address and no preview URLs: the Worker only runs on the
+# route you add for your own site.
+workers_dev = false
+preview_urls = false
+
+# Keep the variables you set in the Cloudflare dashboard when this Worker is
+# redeployed (for example after "Sync fork"). Your site ID and key are secrets,
+# which a redeploy never touches.
+keep_vars = true
+
+# Add your route after deploying: Worker -> Settings -> Domains & Routes ->
+# Add route -> yourdomain.com/*   (command line: uncomment and edit)
+# routes = [ { pattern = "example.com/*", zone_name = "example.com" } ]
+
+# Optional settings go in the Cloudflare dashboard (Worker -> Settings ->
+# Variables and Secrets), not here, so an update never resets them:
+#   DRY_RUN              "1" (default) = report only. "0" = refuse when predax.io
+#                        says so; blocking must also be switched on there.
+#   PX_UNGATED_PREFIXES  paths scripts call (an API, webhooks), e.g. "/api/,/webhooks/"
+# The Worker's defaults are the safe ones, so leaving them unset is fine.
+
+[[durable_objects.bindings]]
+name = "PX_WINDOW"
+class_name = "GuardWindow"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GuardWindow"]
